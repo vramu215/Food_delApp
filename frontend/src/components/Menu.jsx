@@ -10,7 +10,7 @@ const Menu = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
 
-  const { menus, menuId, loading, error, addingItem, addError } = useSelector(
+  const { menus, menuId, loading, error, addError } = useSelector(
     (state) => state.menus
   );
 
@@ -20,8 +20,8 @@ const Menu = () => {
   const [newMenuCategory, setNewMenuCategory] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const [itemToAdd, setItemToAdd] = useState({ category: "", foodItemId: "" });
-  const [availableItems, setAvailableItems] = useState([]);
-  const [creatingFood, setCreatingFood] = useState(false);
+  const [, setAvailableItems] = useState([]);
+  const [, setCreatingFood] = useState(false);
 
   const [newFood, setNewFood] = useState({
     name: "",

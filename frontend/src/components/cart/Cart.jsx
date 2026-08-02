@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchCartItems,
@@ -13,7 +12,6 @@ import { toast } from "react-toastify";
 
 const Cart = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const { cartItems, restaurant } = useSelector((state) => state.cart);
 

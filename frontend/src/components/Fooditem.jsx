@@ -30,13 +30,17 @@ const Fooditem = ({ fooditem, restaurant }) => {
       (item) => item.foodItem._id === fooditem._id
     );
 
-    if (cartItem) {
-      setQuantity(cartItem.quantity);
-      setShowButtons(true);
-    } else {
-      setQuantity(1);
-      setShowButtons(false);
-    }
+    const syncCartState = () => {
+      if (cartItem) {
+        setQuantity(cartItem.quantity);
+        setShowButtons(true);
+      } else {
+        setQuantity(1);
+        setShowButtons(false);
+      }
+    };
+
+    queueMicrotask(syncCartState);
   }, [cartItems, fooditem]);
 
   // ➖ decrease

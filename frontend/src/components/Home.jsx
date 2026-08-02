@@ -29,11 +29,7 @@ const Home = () => {
     createError,
   } = useSelector((state) => state.restaurants);
 
-  const {
-    loading: authLoading,
-    isAuthenticated,
-    user,
-  } = useSelector((state) => state.user);
+  const { isAuthenticated, user } = useSelector((state) => state.user);
 
   useEffect(() => {
     if (restaurantsError) {
