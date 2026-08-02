@@ -28,11 +28,14 @@ const UpdateProfile = () => {
   );
 
   useEffect(() => {
-    // Load existing user data
     if (user) {
-      setName(user.name);
-      setEmail(user.email);
-      setAvatarPreview(user?.avatar?.url);
+      const syncProfileForm = () => {
+        setName(user.name);
+        setEmail(user.email);
+        setAvatarPreview(user?.avatar?.url || "/images/images.png");
+      };
+
+      queueMicrotask(syncProfileForm);
     }
 
     if (error) {
@@ -40,7 +43,6 @@ const UpdateProfile = () => {
       dispatch(clearErrors());
     }
 
-    
     if (isUpdated) {
       toast.success("User updated successfully");
 
