@@ -1,11 +1,13 @@
-import React, { useState,useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteRestaurant } from "../redux/actions/restaurantAction";
+import { deleteRestaurant, analyzeReviews } from "../redux/actions/restaurantAction";
 
 const Restaurant = ({ restaurant }) => {
   const dispatch = useDispatch();
   const [showAI, setShowAI] = useState(false);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState("");
 
   const { isAuthenticated, user } = useSelector(
     (state) => state.user || {}
@@ -19,6 +21,41 @@ const Restaurant = ({ restaurant }) => {
       alert("Unable to delete");
     });
   };
+
+  const handleToggleSummary = async () => {
+    if (showAI) {
+      setShowAI(false);
+      return;
+    }
+
+    const hasSummaryData =
+      restaurant.reviewSentiment ||
+      restaurant.reviewSummaryBullets?.length ||
+      restaurant.reviewTopMentions?.length;
+
+    if (hasSummaryData) {
+      setShowAI(true);
+      return;
+    }
+
+    setLoadingSummary(true);
+    setSummaryError("");
+
+    try {
+      const resultAction = await dispatch(analyzeReviews(restaurant._id));
+
+      if (analyzeReviews.fulfilled.match(resultAction)) {
+        setShowAI(true);
+      } else {
+        setSummaryError(resultAction.payload || "Unable to load review summary");
+      }
+    } catch (error) {
+      setSummaryError(error.message || "Unable to load review summary");
+    } finally {
+      setLoadingSummary(false);
+    }
+  };
+
   return (
     <div className="col-12 my-3">
     <div className="card restaurant-card p-3">
@@ -54,57 +91,45 @@ const Restaurant = ({ restaurant }) => {
       </span>
     </div>
 
-    {restaurant.reviewSentiment && (
-  <>
-
-
     <button
       className="ai-btn"
-      onClick={() => setShowAI(!showAI)}
+      onClick={handleToggleSummary}
+      disabled={loadingSummary}
     >
-      {showAI
+      {loadingSummary
+        ? "Analyzing..."
+        : showAI
         ? "➖ Hide Summary"
         : "💬 View Review Summary"}
     </button>
-
-  
-  </>
-)}
 
   </div>
 
     {showAI && (
       <div className="ai-insights-box">
+        {summaryError ? (
+          <div className="ai-status">{summaryError}</div>
+        ) : (
+          <>
+            <div className="ai-status">
+              Review Summary : 😊 <strong>{restaurant.reviewSentiment || "Available soon"}</strong>
+            </div>
 
-      <div className="ai-status">
-      Review Summary : 
-          😊 <strong>
-            {restaurant.reviewSentiment}
-          </strong>
-       
-        </div>
+            <ul>
+              {(restaurant.reviewSummaryBullets || []).map((point, index) => (
+                <li key={index}>{point}</li>
+              ))}
+            </ul>
 
-        <ul>
-          {(restaurant.reviewSummaryBullets || []).map(
-            (point, index) => (
-              <li key={index}>{point}</li>
-            )
-          )}
-        </ul>
-
-        <div className="mentions">
-          {(restaurant.reviewTopMentions || []).map(
-            (item, index) => (
-              <span
-                key={index}
-                className="mention-tag"
-              >
-                #{item}
-              </span>
-            )
-          )}
-        </div>
-
+            <div className="mentions">
+              {(restaurant.reviewTopMentions || []).map((item, index) => (
+                <span key={index} className="mention-tag">
+                  #{item}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     )}
 
